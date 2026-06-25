@@ -1,9 +1,7 @@
 <?php
-// db.php - Работа с базой данных
 
 require_once 'config.php';
 
-// Класс для работы с БД
 class Database {
     private static $instance = null;
     private $pdo;
@@ -37,9 +35,6 @@ class Database {
     }
 }
 
-// Функции для работы с данными
-
-// Получение всех разделов с страницами
 function getChaptersWithPages() {
     $db = Database::getInstance()->getConnection();
     
@@ -81,7 +76,6 @@ function getChaptersWithPages() {
     return $chapters;
 }
 
-// Получение страницы по ID
 function getPageById($page_id) {
     $db = Database::getInstance()->getConnection();
     $stmt = $db->prepare("SELECT * FROM pages WHERE id = ?");
@@ -89,7 +83,6 @@ function getPageById($page_id) {
     return $stmt->fetch();
 }
 
-// Получение задач для страницы
 function getTasksByPageId($page_id) {
     $db = Database::getInstance()->getConnection();
     $stmt = $db->prepare("SELECT * FROM tasks WHERE page_id = ? ORDER BY sort_order");
@@ -97,7 +90,6 @@ function getTasksByPageId($page_id) {
     return $stmt->fetchAll();
 }
 
-// Получение всех задач
 function getAllTasks() {
     $db = Database::getInstance()->getConnection();
     $sql = "SELECT t.*, p.title as page_title 
@@ -107,8 +99,6 @@ function getAllTasks() {
     $stmt = $db->query($sql);
     return $stmt->fetchAll();
 }
-
-// --- Функции для пользователей ---
 
 function findUserByUsername($username) {
     $db = Database::getInstance()->getConnection();
@@ -166,8 +156,6 @@ function getAllUsers() {
     $stmt = $db->query("SELECT * FROM users ORDER BY id");
     return $stmt->fetchAll();
 }
-
-// --- Функции для форума ---
 
 function getForumTopics($filter = 'all', $task_id = null) {
     $db = Database::getInstance()->getConnection();
@@ -228,11 +216,9 @@ function getForumReplies($topic_id) {
 function addForumReply($topic_id, $content, $author_id) {
     $db = Database::getInstance()->getConnection();
     
-    // Добавляем ответ
     $stmt = $db->prepare("INSERT INTO forum_posts (topic_id, content, author_id) VALUES (?, ?, ?)");
     $stmt->execute([$topic_id, $content, $author_id]);
     
-    // Обновляем количество ответов в теме
     $stmt = $db->prepare("UPDATE forum_topics SET replies_count = replies_count + 1 WHERE id = ?");
     $stmt->execute([$topic_id]);
     

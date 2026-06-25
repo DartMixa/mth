@@ -1,11 +1,9 @@
 <?php
-// index.php - Главная страница учебника
 
 require_once 'config.php';
 require_once 'auth.php';
 require_once 'db.php';
 
-// Получаем данные из БД
 $chapters = getChaptersWithPages();
 ?>
 <!DOCTYPE html>
@@ -43,7 +41,6 @@ $chapters = getChaptersWithPages();
     <div class="container">
         <div class="main-grid">
 
-            <!-- Боковая панель -->
             <aside class="sidebar">
                 <h2>Оглавление</h2>
                 <?php foreach ($chapters as $chapter_id => $chapter): ?>
@@ -67,7 +64,6 @@ $chapters = getChaptersWithPages();
                 <?php endforeach; ?>
             </aside>
 
-            <!-- Основной контент -->
             <main class="content">
                 <?php
                 $page_id = isset($_GET['page']) ? (int)$_GET['page'] : 0;

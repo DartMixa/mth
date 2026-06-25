@@ -1,5 +1,4 @@
 <?php
-// profile.php - Личный кабинет
 
 require_once 'config.php';
 require_once 'auth.php';

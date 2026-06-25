@@ -1,5 +1,4 @@
 <?php
-// templates/footer.php - Подвал сайта (общий для всех страниц)
 ?>
 <footer class="footer">
     <div class="container">

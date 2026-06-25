@@ -1,11 +1,9 @@
 <?php
-// add_solutions.php - Добавление решений к существующим задачам
 require_once 'config.php';
 require_once 'db.php';
 
 $db = Database::getInstance()->getConnection();
 
-// Получаем учителя
 $stmt = $db->query("SELECT id FROM users WHERE role = 'teacher' LIMIT 1");
 $teacher = $stmt->fetch();
 
@@ -13,7 +11,6 @@ if (!$teacher) {
     die("Учитель не найден");
 }
 
-// Получаем все задачи, у которых нет обсуждения
 $stmt = $db->query("SELECT t.*, p.title as page_title 
                     FROM tasks t 
                     LEFT JOIN pages p ON t.page_id = p.id
@@ -33,7 +30,6 @@ $solutions = [
 
 $count = 0;
 foreach ($tasks as $task) {
-    // Создаём тему
     $topic_title = "Решение задачи: " . $task['title'];
     $topic_content = "Обсуждение задачи из раздела \"" . $task['page_title'] . "\"\n\n**Задача:**\n" . $task['content'];
     
@@ -41,19 +37,17 @@ foreach ($tasks as $task) {
     $stmt->execute([$topic_title, $topic_content, $teacher['id'], $task['id']]);
     $topic_id = $db->lastInsertId();
     
-    // Добавляем решение
     $solution = isset($solutions[$task['id']]) ? $solutions[$task['id']] : 'Решение пока не добавлено.';
-    $solution_content = "📝 **Решение задачи:**\n\n<!--spoiler-->\n💡 **Подсказка:** Попробуйте использовать основные правила.\n\n**Полное решение:**\n\n" . $solution . "\n\n<!--/spoiler-->\n\n_✅ Это решение от учителя. Постарайтесь сначала решить задачу самостоятельно!_";
+    $solution_content = "**Решение задачи:**\n\n<!--spoiler-->\n💡 **Подсказка:** Попробуйте использовать основные правила.\n\n**Полное решение:**\n\n" . $solution . "\n\n<!--/spoiler-->\n\n_✅ Это решение от учителя. Постарайтесь сначала решить задачу самостоятельно!_";
     
     $stmt = $db->prepare("INSERT INTO forum_posts (topic_id, content, author_id) VALUES (?, ?, ?)");
     $stmt->execute([$topic_id, $solution_content, $teacher['id']]);
     
-    // Обновляем количество ответов
     $stmt = $db->prepare("UPDATE forum_topics SET replies_count = replies_count + 1 WHERE id = ?");
     $stmt->execute([$topic_id]);
     
     $count++;
-    echo "✅ Добавлено обсуждение для задачи: " . $task['title'] . "<br>";
+    echo "Добавлено обсуждение для задачи: " . $task['title'] . "<br>";
 }
 
-echo "<br>✅ Готово! Добавлено $count обсуждений.";
+echo "<br>Готово! Добавлено $count обсуждений.";

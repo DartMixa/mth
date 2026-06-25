@@ -1,5 +1,4 @@
 <?php
-// forum_topic.php - Просмотр темы
 
 require_once 'config.php';
 require_once 'auth.php';
@@ -21,28 +20,21 @@ if (!$topic) {
 $replies = getForumReplies($topic_id);
 incrementTopicViews($topic_id);
 
-// ===== ФУНКЦИЯ ДЛЯ ИСПРАВЛЕНИЯ ПЕРЕНОСОВ =====
 function fixNewlines($content) {
-    // Заменяем \n (как текст) на реальный перенос
     $content = str_replace('\\n', "\n", $content);
-    // Заменяем \r\n на \n
     $content = str_replace("\r\n", "\n", $content);
     return $content;
 }
 
 function renderContent($content) {
-    // Сначала принудительно исправляем переносы
     $content = fixNewlines($content);
     
-    // Проверяем, есть ли теги спойлера
     if (strpos($content, '<!--spoiler-->') === false) {
-        // Нет спойлеров — просто форматируем текст
         $content = preg_replace('/\*\*(.*?)\*\*/s', '<strong>$1</strong>', $content);
         $content = preg_replace('/\*(.*?)\*/s', '<em>$1</em>', $content);
         return nl2br($content);
     }
     
-    // Разбиваем контент по спойлерам
     $parts = preg_split('/(<!--spoiler-->|<!--\/spoiler-->)/', $content, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
     
     $result = '';
@@ -68,7 +60,6 @@ function renderContent($content) {
     return $result;
 }
 
-// ===== ОСТАЛЬНОЙ КОД =====
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply'])) {
     requireLogin();
     
@@ -160,7 +151,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply'])) {
         .reply-content u {
             color: #2980b9;
         }
-        /* Дополнительные стили для формул на странице форума */
 .topic-page .formula {
     text-align: center;
     padding: 15px;
@@ -183,7 +173,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply'])) {
     white-space: nowrap;
 }
 
-/* Для контейнеров MathJax */
 .topic-page mjx-container {
     display: inline-block;
     max-width: 100%;

@@ -1,14 +1,10 @@
 <?php
-// config.php - Конфигурация сайта
 
-// Настройки сайта
 define('SITE_NAME', 'Интерактивный учебник по матанализу');
-define('SITE_URL', 'http://localhost:8000/'); // Поменяйте под свой порт
+define('SITE_URL', 'http://localhost:8000/');
 
-// Режим работы: 'database' - с БД
 define('DATA_SOURCE', 'database');
 
-// Настройки БД
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'math_textbook');
 define('DB_USER', 'root');

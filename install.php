@@ -1,9 +1,7 @@
 <?php
-// install.php - Установка базы данных
 
 require_once 'config.php';
 
-// Проверяем, установлена ли уже БД
 if (file_exists(BASE_PATH . '.installed')) {
     die('<h1>⚠️ Сайт уже установлен</h1><p>Удалите файл .installed для переустановки</p>');
 }
@@ -33,7 +31,6 @@ try {
     echo "<p>Создание базы данных и таблиц...</p>";
     echo "<hr>";
 
-    // Шаг 1: Подключение к MySQL
     echo "<div class='step'>";
     echo "<h3>Шаг 1: Подключение к MySQL</h3>";
     
@@ -46,7 +43,6 @@ try {
     echo "<p class='success'>✅ Подключение к MySQL успешно</p>";
     echo "</div>";
 
-    // Шаг 2: Создание базы данных
     echo "<div class='step'>";
     echo "<h3>Шаг 2: Создание базы данных</h3>";
     
@@ -56,11 +52,9 @@ try {
     echo "<p class='success'>✅ База данных '" . DB_NAME . "' создана</p>";
     echo "</div>";
 
-    // Шаг 3: Создание таблиц
     echo "<div class='step'>";
     echo "<h3>Шаг 3: Создание таблиц</h3>";
 
-    // Таблица пользователей
     $pdo->exec("
         CREATE TABLE users (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -73,7 +67,6 @@ try {
     ");
     echo "<p class='success'>✅ Таблица 'users' создана</p>";
 
-    // Таблица разделов (глав)
     $pdo->exec("
         CREATE TABLE chapters (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -84,7 +77,6 @@ try {
     ");
     echo "<p class='success'>✅ Таблица 'chapters' создана</p>";
 
-    // Таблица страниц
     $pdo->exec("
         CREATE TABLE pages (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -97,7 +89,6 @@ try {
     ");
     echo "<p class='success'>✅ Таблица 'pages' создана</p>";
 
-    // Таблица задач
     $pdo->exec("
         CREATE TABLE tasks (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -110,7 +101,6 @@ try {
     ");
     echo "<p class='success'>✅ Таблица 'tasks' создана</p>";
 
-    // Таблица форума - темы
     $pdo->exec("
         CREATE TABLE forum_topics (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -126,7 +116,6 @@ try {
     ");
     echo "<p class='success'>✅ Таблица 'forum_topics' создана</p>";
 
-    // Таблица форума - ответы
     $pdo->exec("
         CREATE TABLE forum_posts (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -142,11 +131,9 @@ try {
 
     echo "</div>";
 
-    // Шаг 4: Заполнение начальными данными
     echo "<div class='step'>";
     echo "<h3>Шаг 4: Заполнение начальными данными</h3>";
 
-    // Добавляем пользователей
     $users = [
         ['admin', 'admin@school.ru', password_hash('admin123', PASSWORD_DEFAULT), 'teacher'],
         ['teacher', 'teacher@school.ru', password_hash('teacher123', PASSWORD_DEFAULT), 'teacher'],
@@ -159,12 +146,10 @@ try {
         echo "<p class='success'>✅ Пользователь '{$user[0]}' добавлен</p>";
     }
 
-    // Получаем ID учителя
     $stmt = $pdo->query("SELECT id FROM users WHERE role = 'teacher' LIMIT 1");
     $teacher = $stmt->fetch();
     $teacher_id = $teacher['id'];
 
-    // Добавляем разделы
     $chapters = [
         ['Введение в математический анализ', 'Основные понятия, история, предмет изучения', 1],
         ['Предел функции', 'Понятие предела, свойства, замечательные пределы', 2],
@@ -179,9 +164,7 @@ try {
         echo "<p class='success'>✅ Раздел '{$chapter[0]}' добавлен</p>";
     }
 
-    // Добавляем страницы
     $pages = [
-        // Введение
         [
             'chapter_id' => $chapter_ids[0],
             'title' => 'Что такое матанализ?',
@@ -200,7 +183,6 @@ try {
             <ul><li><strong>XVII век:</strong> Создание основ</li><li><strong>XVIII век:</strong> Развитие (Эйлер)</li><li><strong>XIX век:</strong> Строгое обоснование (Коши)</li></ul>',
             'sort_order' => 2
         ],
-        // Пределы
         [
             'chapter_id' => $chapter_ids[1],
             'title' => 'Предел функции в точке',
@@ -225,7 +207,6 @@ try {
             <div class="definition"><strong>Теорема:</strong> <div class="formula">$$\lim_{x \to \infty} (1 + 1/x)^x = e$$</div></div>',
             'sort_order' => 3
         ],
-        // Производные
         [
             'chapter_id' => $chapter_ids[2],
             'title' => 'Определение производной',
@@ -253,7 +234,6 @@ try {
         echo "<p class='success'>✅ Страница '{$page['title']}' добавлена</p>";
     }
 
-    // Добавляем задачи
     $tasks = [
         ['page_id' => $page_ids[2], 'title' => 'Вычисление предела', 'content' => 'Найдите предел: $$\lim_{x \to 3} (2x - 1)$$', 'sort_order' => 1],
         ['page_id' => $page_ids[2], 'title' => 'Предел с сокращением', 'content' => 'Вычислите: $$\lim_{x \to 0} \frac{x^2 + 3x}{x}$$', 'sort_order' => 2],
@@ -271,7 +251,6 @@ try {
         echo "<p class='success'>✅ Задача '{$task['title']}' добавлена</p>";
     }
 
-    // Создаём темы и решения для задач
     echo "<h3>Создание обсуждений для задач</h3>";
     
     $solutions = [
@@ -288,7 +267,6 @@ try {
     $all_tasks = $stmt->fetchAll();
 
     foreach ($all_tasks as $task) {
-        // Создаём тему
         $topic_title = "Решение задачи: " . $task['title'];
         $topic_content = "Обсуждение задачи из раздела \"" . $task['page_title'] . "\"\n\n**Задача:**\n" . $task['content'];
         
@@ -296,14 +274,12 @@ try {
         $stmt->execute([$topic_title, $topic_content, $teacher_id, $task['id']]);
         $topic_id = $pdo->lastInsertId();
         
-        // Добавляем решение со спойлером
         $solution = isset($solutions[$task['id']]) ? $solutions[$task['id']] : 'Решение пока не добавлено.';
         $solution_content = "**Решение задачи:**\n\n<!--spoiler-->\n💡 **Подсказка:** Попробуйте использовать основные правила.\n\n**Полное решение:**\n\n" . $solution . "\n\n<!--/spoiler-->\n\n✅ Это решение от учителя. Постарайтесь сначала решить задачу самостоятельно!";
         
         $stmt = $pdo->prepare("INSERT INTO forum_posts (topic_id, content, author_id) VALUES (?, ?, ?)");
         $stmt->execute([$topic_id, $solution_content, $teacher_id]);
         
-        // Обновляем количество ответов
         $stmt = $pdo->prepare("UPDATE forum_topics SET replies_count = replies_count + 1 WHERE id = ?");
         $stmt->execute([$topic_id]);
         
@@ -312,7 +288,6 @@ try {
 
     echo "</div>";
 
-    // Шаг 5: Создаём файл установки
     echo "<div class='step'>";
     echo "<h3>Шаг 5: Завершение установки</h3>";
     

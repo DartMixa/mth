@@ -1,5 +1,4 @@
 <?php
-// auth.php - Функции аутентификации
 
 require_once 'db.php';
 

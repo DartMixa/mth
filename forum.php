@@ -1,5 +1,4 @@
 <?php
-// forum.php - Главная страница форума
 
 require_once 'config.php';
 require_once 'auth.php';
@@ -80,7 +79,6 @@ $all_tasks = getAllTasks();
                             <?php if ($topic['task_id']): ?>
     <span class="task-tag">Задача</span>
     <?php 
-    // Проверяем, есть ли решение (первый ответ от учителя)
     $replies = getForumReplies($topic['id']);
     $has_solution = false;
     foreach ($replies as $reply) {

@@ -1,5 +1,4 @@
 <?php
-// login.php - Страница входа
 
 require_once 'config.php';
 require_once 'auth.php';

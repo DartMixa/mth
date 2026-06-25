@@ -1,5 +1,4 @@
 <?php
-// templates/header.php - Шапка сайта (общая для всех страниц)
 ?>
 <header class="header">
     <div class="container">
